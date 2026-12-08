@@ -90,7 +90,7 @@ job "proton-bridge" {
 
       resources {
         cpu    = 5000
-        memory = 1024
+        memory = 3000
       }
 
       restart {
