@@ -19,4 +19,7 @@ sleep 1
 x11vnc -display :0 -localhost -forever -shared -nopw -quiet &
 websockify --web /usr/share/novnc 6080 localhost:5900 &
 
+# Bridge binds IMAP to 127.0.0.1 only (constants.Host); expose it on 1144 for other hosts.
+socat TCP-LISTEN:1144,fork,reuseaddr TCP:127.0.0.1:1143 &
+
 exec protonmail-bridge

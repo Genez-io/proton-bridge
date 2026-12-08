@@ -44,6 +44,11 @@ job "proton-bridge" {
       port "novnc" {
         to = 6080
       }
+      # Node has only a private IP, so IMAP stays internal. 1144 = socat -> Bridge's 127.0.0.1:1143.
+      port "imap" {
+        static = 1143
+        to     = 1144
+      }
     }
 
     service {
@@ -77,7 +82,7 @@ job "proton-bridge" {
           username = var.registry_username
           password = var.registry_password
         }
-        ports   = ["novnc"]
+        ports   = ["novnc", "imap"]
         # Holds vault, cache and the pass/GPG keychain; losing it means logging in again.
         # A real docker named volume: plain `volumes = ["name:/path"]` binds a dir inside the alloc, wiped on stop.
         mount {
