@@ -79,7 +79,13 @@ job "proton-bridge" {
         }
         ports   = ["novnc"]
         # Holds vault, cache and the pass/GPG keychain; losing it means logging in again.
-        volumes = ["proton-bridge-data:/home/bridge"]
+        # A real docker named volume: plain `volumes = ["name:/path"]` binds a dir inside the alloc, wiped on stop.
+        mount {
+          type     = "volume"
+          source   = "proton-bridge-data"
+          target   = "/home/bridge"
+          readonly = false
+        }
       }
 
       resources {
