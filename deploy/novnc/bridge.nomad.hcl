@@ -89,7 +89,7 @@ job "proton-bridge" {
       }
 
       resources {
-        cpu    = 1000
+        cpu    = 5000
         memory = 1024
       }
 
