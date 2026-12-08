@@ -19,7 +19,7 @@ variable "host" {
 
 variable "node_name" {
   type        = string
-  description = "Node to pin to; the named docker volume lives there"
+  description = "Node to pin to, so IMAP stays on a known node IP (data is on shared /mnt/storage)"
 }
 
 variable "basic_auth_users" {
@@ -34,7 +34,7 @@ job "proton-bridge" {
   group "bridge" {
     count = 1
 
-    # Named docker volume lives on one node; pin so vault/keychain survive restarts.
+    # IMAP is published on the node IP; drop this to let it move (data follows via /mnt/storage).
     constraint {
       attribute = "${node.unique.name}"
       value     = var.node_name
@@ -83,14 +83,8 @@ job "proton-bridge" {
           password = var.registry_password
         }
         ports   = ["novnc", "imap"]
-        # Holds vault, cache and the pass/GPG keychain; losing it means logging in again.
-        # A real docker named volume: plain `volumes = ["name:/path"]` binds a dir inside the alloc, wiped on stop.
-        mount {
-          type     = "volume"
-          source   = "proton-bridge-data"
-          target   = "/home/bridge"
-          readonly = false
-        }
+        # Vault, cache and pass/GPG keychain on storage shared by all nodes, so any node can run it.
+        volumes = ["/mnt/storage/proton-bridge:/home/bridge:rw"]
       }
 
       resources {
